@@ -1,0 +1,633 @@
+make
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Resizer Chatbot</title>
+
+        <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMjYiIGZpbGw9IiMxYTEyMWUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIvPgo8Y2lyY2xlIGN4PSIyMSIgeT0iMjEiIHI9IjQiIGZpbGw9IndoaXRlIi8+CjxjaXJjbGUgY3g9IjQzIiB5PSIyMSIgcj0iNCIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTIzIDM4IFExMiA1MCA0MSA0OCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTI5IDQ1IFEzMiA0OCAzNSA0NSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGNpcmNsZSBjeD0iMzIiIHk9IjE2IiByPSI2IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K" />
+
+<style>
+        * {
+            box-sizing: border-box;
+        }
+        :root {
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-secondary: rgba(255,255,255,0.95);
+            --text-primary: #333;
+            --text-secondary: white;
+            --accent-blue: linear-gradient(135deg, #007bff, #0056b3);
+            --accent-green: linear-gradient(135deg, #28a745, #20c997);
+            --shadow: 0 10px 30px rgba(0,0,0,0.2);
+            --border-radius: 20px;
+        }
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --bg-secondary: rgba(30,30,40,0.95);
+            --text-primary: #e0e0e0;
+            --text-secondary: #f0f0f0;
+            --shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+padding: 30px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        h1 {
+            text-align: center;
+            color: var(--text-secondary);
+            text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            margin-bottom: 15px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+
+.chat-container {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 20px;
+            width: 100%;
+            height: 70vh;
+            max-height: 70vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+
+.messages {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+.message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            width: fit-content;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        .typing { animation: typing 2s steps(20) forwards, blink-caret 0.75s step-end infinite; }
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #007bff; }
+        }
+
+        .user {
+            background: var(--accent-blue);
+            color: var(--text-secondary);
+            margin-left: auto;
+            text-align: right;
+        }
+
+
+        .bot {
+            background: rgba(255,255,255,0.6);
+            color: var(--text-primary);
+            border: 1px solid rgba(0,0,0,0.1);
+            padding-left: 50px;
+            position: relative;
+        }
+        .bot::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'%3E%3Ccircle cx='16' cy='16' r='13' stroke='%23000' stroke-width='2' stroke-miterlimit='10'/%3E%3Ccircle cx='11' cy='11' r='3' fill='%23fff' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cx='21' cy='11' r='3' fill='%23fff' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M9 19 Q16 24 23 19' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 7 Q16 11 20 7' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='14' cy='9' r='1' fill='%23000'/%3E%3Ccircle cx='18' cy='9' r='1' fill='%23000'/%3E%3Crect x='14.5' y='4.5' width='3' height='2' rx='1' fill='%23fff' stroke='%23000' stroke-width='0.5'/%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        [data-theme="dark"] .bot::before {
+            filter: brightness(1.2) invert(1);
+        }
+
+
+        [data-theme="dark"] .bot {
+            background: rgba(60,60,70,0.8);
+            border-color: rgba(255,255,255,0.1);
+        }
+.input-area {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: var(--bg-secondary);
+            padding: 22px 25px;
+            border-radius: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        #imageInput {
+            display: none;
+        }
+        .upload-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(40,167,69,0.4);
+            transition: all 0.3s;
+        }
+        .upload-btn i {
+            font-size: 18px;
+        }
+
+        .upload-btn:hover {
+            animation: bounce 0.6s;
+            box-shadow: 0 8px 25px rgba(40,167,69,0.6);
+        }
+        .upload-success {
+            animation: pulse 1s ease-in-out;
+            border-color: #28a745 !important;
+        }
+        #send:active {
+            animation: bounce 0.3s;
+        }
+        .message.bot img {
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+
+        .theme-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .theme-btn:hover {
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 12px 35px rgba(0,123,255,0.6);
+        }
+        [data-theme="dark"] .theme-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ffa500);
+        }
+        #input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #input:focus {
+            border-color: #007bff;
+        }
+        #send {
+            padding: 14px 28px;
+            background: var(--accent-blue);
+            color: var(--text-secondary);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0,123,255,0.4);
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+        #send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,123,255,0.5);
+        }
+        #preview, #resizedImage {
+            max-width: 100%;
+            max-height: 200px;
+            margin: 10px 0;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        #preview:hover, #resizedImage:hover {
+            transform: scale(1.02);
+        }
+        #resizedImage {
+            border: 3px solid #28a745;
+        }
+
+        #downloadLink {
+            display: inline-flex;
+            margin-top: 12px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            background-size: 200% 200%;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 15px;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(40,167,69,0.4), 0 0 0 1px rgba(255,255,255,0.2) inset;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        #downloadLink::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+        #downloadLink:hover {
+            background-position: 100% 0;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(40,167,69,0.6), 0 0 0 1px rgba(255,255,255,0.3) inset;
+        }
+        #downloadLink:hover::before {
+            left: 100%;
+        }
+        #downloadLink:active {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(40,167,69,0.5);
+        }
+        [data-theme="dark"] #downloadLink {
+            background: linear-gradient(135deg, #218838, #1e7e34);
+            box-shadow: 0 8px 25px rgba(34,139,34,0.5);
+        }
+        [data-theme="dark"] #downloadLink:hover {
+            box-shadow: 0 12px 35px rgba(34,139,34,0.7);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+
+@media (max-width: 768px) {
+            body { padding: 20px; }
+            .chat-container { height: 60vh; padding: 15px; }
+
+            .input-area { padding: 15px 20px; gap: 8px; }
+            #input { font-size: 16px; padding: 12px; }
+            .upload-btn { width: 50px; height: 50px; }
+            h1 { font-size: 1.8em !important; }
+        }
+
+@media (max-width: 480px) {
+            .input-area { flex-direction: column; padding: 20px; }
+            .upload-btn, #send { width: 100%; border-radius: 25px; }
+            .chat-container { height: 55vh; }
+
+            .bot { padding-left: 35px; background-size: 20px; }
+        }
+        .bot-icon-large svg { filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+
+    </style>
+</head>
+<body>
+
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div class="bot-icon-large" style="animation: bounce 2s infinite;">
+                <svg viewBox="0 0 100 100" style="width: 80px; height: 80px;">
+
+
+
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="34" cy="34" r="6" fill="#fff" stroke="#000" stroke-width="2"/>
+                    <circle cx="66" cy="34" r="6" fill="#fff" stroke="#000" stroke-width="2"/>
+                    <path d="M28 58 Q50 76 72 58" stroke="#000" stroke-width="6" stroke-linecap="round" fill="none"/>
+                    <path d="M35 65 Q50 72 65 65" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>
+                    <rect x="42" y="15" width="16" height="10" rx="5" fill="#fff" stroke="#000" stroke-width="2"/>
+                    <circle cx="46" cy="18" r="1.5" fill="#000"/>
+                    <circle cx="58" cy="18" r="1.5" fill="#000"/>
+                    <circle cx="50" cy="20" r="4" fill="#000"/>
+
+
+
+                </svg>
+            </div>
+            <h1 style="margin: 0; font-size: 2.2em;"><i class="fas fa-image"></i> Image Resizer Chatbot</h1>
+        </div>
+
+
+    <p style="text-align: center; color: var(--text-secondary); opacity: 0.9; margin-bottom: 20px; font-size: 1.1em;">
+        <i class="fas fa-magic"></i> Upload → Chat resize → Auto 15KB | Commands: "resize to 300x200" or "auto resize KB"
+    </p>
+
+    <div style="position: absolute; top: 20px; right: 20px; z-index: 1000;">
+
+        <button id="themeToggle" class="theme-btn" title="Toggle Theme">
+            <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+        </button>
+
+    </div>
+
+
+    <div id="chatContainer" class="chat-container">
+        <div id="messages" class="messages"></div>
+    </div>
+
+    
+    <div class="input-area">
+        <input type="file" id="imageInput" accept="image/*">
+
+
+        <label for="imageInput" class="upload-btn" title="📷 Upload Picture">
+            <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linecap:round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <circle cx="17" cy="8" r="5"/>
+                <path d="M20 4H4"/>
+                <line x1="12" y1="13" x2="12" y2="16"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+            </svg>
+        </label>
+
+
+<input type="text" id="input" placeholder="resize 400x300 or auto resize KB" list="commands" autocomplete="off">
+        <button id="send">Send</button>
+    </div>
+    
+    <!-- External previews hidden - now in chat -->
+    <div id="previewContainer" class="hidden">
+        <img id="preview" alt="Preview">
+    </div>
+    <div id="resizedImageContainer" class="hidden">
+        <h3><i class="fas fa-check-circle text-success"></i> Resized Image:</h3>
+        <img id="resizedImage" alt="Resized">
+        <a id="downloadLink" download="resized-image.png"><i class="fas fa-download"></i> Download</a>
+    </div>
+
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        
+        if (currentTheme === 'dark') {
+            html.setAttribute('data-theme', 'dark');
+            themeToggle.querySelector('i').className = 'fas fa-sun';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                html.removeAttribute('data-theme');
+                themeToggle.querySelector('i').className = 'fas fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                themeToggle.querySelector('i').className = 'fas fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        let currentImage = null;
+        let pendingDownload = null;
+        let chatContainer = document.getElementById('chatContainer');
+        let input = document.getElementById('input');
+        let sendBtn = document.getElementById('send');
+        let imageInput = document.getElementById('imageInput');
+        let preview = document.getElementById('preview');
+        let previewContainer = document.getElementById('previewContainer');
+        let resizedContainer = document.getElementById('resizedImageContainer');
+        let resizedImage = document.getElementById('resizedImage');
+        let downloadLink = document.getElementById('downloadLink');
+
+
+// Load initial bot message
+
+        const firstMsg = document.createElement('div');
+        firstMsg.className = 'message bot';
+        firstMsg.innerHTML = `
+            <div style="text-align: center; font-size: 1.1em;">
+                <i class="fas fa-rocket" style="color: #28a745; font-size: 2em; margin-bottom: 10px;"></i><br>
+                <strong>🚀 Image Resizer Ready!</strong><br><br>
+                <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 15px; margin: 10px 0;">
+                    <strong>📷 1. Click camera ➜ Upload</strong><br>
+                    <strong>✏️ 2. Type:</strong> <code>resize 400x300</code> <strong>or</strong> <code>auto resize KB</code><br>
+                    <strong>✅ 3. Download resized image</strong>
+                </div>
+                <small style="opacity: 0.8;">Images & downloads appear right here ✨</small>
+            </div>
+        `;
+        firstMsg.style.animation = 'slideInLeft 1s ease-out';
+        chatContainer.appendChild(firstMsg);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentImage = new Image();
+                    currentImage.onload = () => {
+                        // Show uploaded image in chat
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.style.maxWidth = '200px';
+                        img.style.borderRadius = '10px';
+                        img.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+                        const msg = document.createElement('div');
+                        msg.className = 'message bot';
+                        msg.innerHTML = `<strong>Uploaded:</strong> ${currentImage.width}x${currentImage.height} | Say "resize to WIDTHxHEIGHT"`;
+                        msg.appendChild(img);
+                        chatContainer.appendChild(msg);
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                        
+                        // Optional: hide external preview if wanted
+                        // previewContainer.classList.remove('hidden');
+                    };
+                    currentImage.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        sendBtn.addEventListener('click', sendMessage);
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            input.value = '';
+
+
+            // Bot response
+            setTimeout(() => {
+                if (pendingDownload && text.toLowerCase().includes('yes')) {
+                    pendingDownload.click();
+                    addMessage('bot', '✅ Downloaded! Ready for next image.');
+                    pendingDownload = null;
+                    return;
+                }
+                if (!currentImage) {
+                    addMessage('bot', 'Please upload an image first!');
+                } else if (text.toLowerCase().startsWith('resize to')) {
+                    const match = text.match(/resize to (\d+)x(\d+)/i);
+                    if (match) {
+                        const [_, width, height] = match;
+                        resizeImage(parseInt(width), parseInt(height));
+                    } else {
+                        addMessage('bot', 'Please use "resize to WIDTHxHEIGHT" or "auto resize KB"');
+                    }
+                } else if (text.toLowerCase().includes('auto') && text.toLowerCase().includes('kb')) {
+                    autoResizeKB();
+                } else {
+                    addMessage('bot', 'Say "resize to WIDTHxHEIGHT" or "auto resize KB" (or "yes" to download)');
+                }
+            }, 500);
+
+        }
+
+        function addMessage(sender, text) {
+            const msg = document.createElement('div');
+            msg.className = `message ${sender}`;
+            msg.textContent = text;
+            chatContainer.appendChild(msg);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function resizeImage(newWidth, newHeight) {
+            const canvas = document.createElement('canvas');
+            canvas.width = newWidth;
+            canvas.height = newHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(currentImage, 0, 0, newWidth, newHeight);
+            const resizedDataUrl = canvas.toDataURL('image/png');
+            showResizedInChat(resizedDataUrl, `${newWidth}x${newHeight}.png`, `Resized: ${newWidth}x${newHeight}`);
+        }
+
+        function autoResizeKB() {
+            addMessage('bot', '🔄 Auto-resizing to <15KB...');
+            
+            // Iterative resize/quality to target <15KB
+            let scale = 1.0;
+            let quality = 0.9;
+            let dataUrl;
+            
+            while (scale > 0.1) {
+                const canvas = document.createElement('canvas');
+                canvas.width = currentImage.width * scale;
+                canvas.height = currentImage.height * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(currentImage, 0, 0, canvas.width, canvas.height);
+                
+                // Try JPG with quality first
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+                const sizeKB = dataUrl.length * 0.75 / 1024; // Approx bytes to KB
+                
+                if (sizeKB <= 15) break;
+                
+                if (quality > 0.1) {
+                    quality -= 0.1;
+                } else {
+                    scale *= 0.9;
+                    quality = 0.9;
+                }
+            }
+            
+            showResizedInChat(dataUrl, 'auto-15kb.jpg', `Auto-resized to ${Math.round((dataUrl.length * 0.75 / 1024))}KB`);
+        }
+
+
+        function showResizedInChat(dataUrl, filename, title) {
+            const img = document.createElement('img');
+            img.src = dataUrl;
+            img.style.maxWidth = '200px';
+            img.style.borderRadius = '10px';
+            img.style.border = '3px solid #28a745';
+            img.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+            
+            const downloadBtn = document.createElement('a');
+            downloadBtn.href = dataUrl;
+            downloadBtn.download = filename;
+            downloadBtn.innerHTML = '<i class=\"fas fa-download\"></i> Download';
+            downloadBtn.style.marginLeft = '10px';
+            downloadBtn.style.padding = '8px 16px';
+            downloadBtn.style.background = '#28a745';
+            downloadBtn.style.color = 'white';
+            downloadBtn.style.textDecoration = 'none';
+            downloadBtn.style.borderRadius = '20px';
+            downloadBtn.style.fontSize = '14px';
+            
+            const msg = document.createElement('div');
+            msg.className = 'message bot';
+            msg.innerHTML = `<strong>✅ ${title}</strong><br><small>Click Download or type "yes" to auto-download</small>`;
+            msg.appendChild(img);
+            msg.appendChild(downloadBtn);
+            chatContainer.appendChild(msg);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            pendingDownload = downloadBtn;
+            addMessage('bot', '📥 Ready! Type "yes" to download?');
+        }
+
+    </script>
+</body>
+</html>
+
